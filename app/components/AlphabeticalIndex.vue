@@ -94,7 +94,12 @@
                 </button>
               </div>
 
-              <div v-if="filteredGroups.length" class="alpha-index-layer__content">
+              <div v-if="categoryLoading" class="alpha-index-layer__loader">
+                <span class="alpha-index-layer__spinner" aria-hidden="true"></span>
+                <p>Загружаем указатель...</p>
+              </div>
+
+              <div v-else-if="filteredGroups.length" class="alpha-index-layer__content">
                 <div
                   v-for="group in filteredGroups"
                   :key="group.letter"
@@ -151,12 +156,14 @@ const caretStyle = ref({})
 const categories = computed(() => indexStore.categories)
 const isLoading = ref(false)
 const showPreloader = ref(false)
+const categoryLoading = ref(false)
 
 let closeTimer = null
 let hidePreloaderTimer = null
+let categoryRequest = 0
 
 const currentCategory = computed(
-  () => categories.value.find((item) => item.slug === activeCategory.value) || categories.value[0] || null,
+  () => categories.value.find((item) => item.slug === activeCategory.value) || null,
 )
 
 const availableLetters = computed(() => {
@@ -225,36 +232,60 @@ onBeforeUnmount(() => {
 })
 
 async function loadData() {
-  if (indexStore.loaded) {
+  if (!activeCategory.value) {
+    activeCategory.value = categories.value[0]?.slug || ''
+  }
+
+  const targetSlug = activeCategory.value
+  if (targetSlug && indexStore.isLoaded(targetSlug)) return
+  if (isLoading.value) return
+
+  const showFullPreloader = !categories.value.length
+  isLoading.value = true
+  if (showFullPreloader) showPreloader.value = true
+  else categoryLoading.value = true
+
+  try {
+    await indexStore.loadCategory(targetSlug)
     if (!activeCategory.value) {
       activeCategory.value = categories.value[0]?.slug || ''
     }
-    return
-  }
-
-  if (isLoading.value) return
-
-  isLoading.value = true
-  showPreloader.value = true
-
-  try {
-    await indexStore.load()
-    activeCategory.value = categories.value[0]?.slug || ''
   } catch (error) {
-    activeCategory.value = ''
+    if (!categories.value.length) activeCategory.value = ''
   } finally {
     isLoading.value = false
-    clearTimeout(hidePreloaderTimer)
-    hidePreloaderTimer = setTimeout(() => {
-      showPreloader.value = false
-    }, 300)
+    categoryLoading.value = false
+    if (showFullPreloader) {
+      clearTimeout(hidePreloaderTimer)
+      hidePreloaderTimer = setTimeout(() => {
+        showPreloader.value = false
+      }, 300)
+    }
   }
 }
 
-function selectCategory(slug) {
+async function selectCategory(slug) {
   activeCategory.value = slug
   activeLetter.value = 'all'
   query.value = ''
+
+  if (indexStore.isLoaded(slug)) {
+    categoryLoading.value = false
+    return
+  }
+
+  const requestId = ++categoryRequest
+  categoryLoading.value = true
+
+  try {
+    await indexStore.loadCategory(slug)
+  } catch (error) {
+    // Keep the tab selected and show the empty state if this category failed to load.
+  } finally {
+    if (requestId === categoryRequest && activeCategory.value === slug) {
+      categoryLoading.value = false
+    }
+  }
 }
 
 function resetFilters() {

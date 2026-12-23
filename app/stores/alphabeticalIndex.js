@@ -32,41 +32,69 @@ function buildGroups(courses, directionSlug) {
 
 export const useAlphabeticalIndexStore = defineStore('alphabeticalIndex', () => {
   const categories = ref([])
-  const loaded = ref(false)
+  const pending = new Map()
 
-  let pending = null
+  function isLoaded(slug) {
+    return Boolean(categories.value.find((item) => item.slug === slug)?.loaded)
+  }
 
-  async function load() {
-    if (loaded.value) return categories.value
-    if (pending) return pending
+  function applyPayload(payload) {
+    const directions = Array.isArray(payload?.directions) ? payload.directions : []
+    const loadedDirection = payload?.direction || null
+
+    if (!categories.value.length) {
+      categories.value = directions
+        .filter((direction) => direction?.slug && direction?.title)
+        .map((direction) => ({
+          slug: direction.slug,
+          title: direction.title,
+          groups: [],
+          loaded: false,
+        }))
+    }
+
+    if (!loadedDirection?.slug) return
+
+    categories.value = categories.value.map((category) => {
+      if (category.slug !== loadedDirection.slug) return category
+
+      return {
+        ...category,
+        groups: buildGroups(loadedDirection.courses || [], category.slug),
+        loaded: true,
+      }
+    })
+  }
+
+  async function loadCategory(slug = '') {
+    const requestedSlug = String(slug || '').trim()
+    const firstSlug = categories.value[0]?.slug || ''
+
+    if (requestedSlug && isLoaded(requestedSlug)) return categories.value
+    if (!requestedSlug && firstSlug && isLoaded(firstSlug)) return categories.value
+
+    const pendingKey = requestedSlug || '__first__'
+    if (pending.has(pendingKey)) return pending.get(pendingKey)
 
     const config = useRuntimeConfig()
+    const query = requestedSlug ? `?direction=${encodeURIComponent(requestedSlug)}` : ''
 
-    pending = $fetch(`${config.public.strapiUrl}/api/courses/alphabetical-index`)
+    const request = $fetch(`${config.public.strapiUrl}/api/courses/alphabetical-index${query}`)
       .then((response) => {
-        const directions = Array.isArray(response?.data) ? response.data : []
-
-        categories.value = directions
-          .filter((direction) => direction?.slug && direction?.title)
-          .map((direction) => ({
-            slug: direction.slug,
-            title: direction.title,
-            groups: buildGroups(direction.courses || [], direction.slug),
-          }))
-
-        loaded.value = true
+        applyPayload(response?.data)
         return categories.value
       })
       .finally(() => {
-        pending = null
+        pending.delete(pendingKey)
       })
 
-    return pending
+    pending.set(pendingKey, request)
+    return request
   }
 
   return {
     categories,
-    loaded,
-    load,
+    isLoaded,
+    loadCategory,
   }
 })
