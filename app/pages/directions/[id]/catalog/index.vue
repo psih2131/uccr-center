@@ -2,7 +2,7 @@
   <main v-if="direction" class="catalog-page">
     <SectionsDirectionHero :direction="direction" :hero="direction.hero_section" catalog />
     <SectionsCatalogSec :direction="direction" />
-    <SectionsDirectionDocSec />
+    <SectionsDirectionDocSec :direction-slug="direction.slug" />
     <SectionsTeamSec />
     <SectionsReviewsSec />
     <SectionsFaqSec />

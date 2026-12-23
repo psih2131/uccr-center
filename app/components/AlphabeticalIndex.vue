@@ -125,6 +125,7 @@
 
 <script setup>
 import { alphabeticalLetters } from '~/data/alphabeticalIndex'
+import { courseAlphabetKey, courseAlphabetLetter } from '~/utils/slugAlphabet'
 
 defineProps({
   variant: {
@@ -233,13 +234,14 @@ function buildGroups(courses, directionSlug) {
     const courseSlug = course.slug
     if (!title || !courseSlug) continue
 
-    const letter = title[0].toUpperCase()
+    const letter = courseAlphabetLetter(courseSlug, title)
     if (!map.has(letter)) map.set(letter, [])
 
     map.get(letter).push({
       title,
       directionSlug,
       courseSlug,
+      sortKey: courseAlphabetKey(courseSlug, title),
     })
   }
 
@@ -247,7 +249,9 @@ function buildGroups(courses, directionSlug) {
     .sort(([a], [b]) => a.localeCompare(b, 'ru'))
     .map(([letter, items]) => ({
       letter,
-      items: items.sort((a, b) => a.title.localeCompare(b.title, 'ru')),
+      items: items
+        .sort((a, b) => a.sortKey.localeCompare(b.sortKey, 'ru') || a.title.localeCompare(b.title, 'ru'))
+        .map(({ sortKey, ...item }) => item),
     }))
 }
 

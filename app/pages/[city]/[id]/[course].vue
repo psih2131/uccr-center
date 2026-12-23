@@ -14,7 +14,7 @@
     <SectionsCourseStepsSec />
     <SectionsCourseAudienceSec :section="course.for_who_section" />
     <SectionsCourseDocsNeedSec />
-    <SectionsDirectionDocSec />
+    <SectionsDirectionDocSec :direction-slug="direction?.slug || ''" />
     <SectionsCourseReviewsSec />
     <SectionsCourseFaqSec :items="course.faq_section || []" />
     <SectionsCourseSeoTextSec :content="course.seo_text_section" />

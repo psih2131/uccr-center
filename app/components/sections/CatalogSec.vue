@@ -367,21 +367,50 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
 })
 
+function getHeaderScrollOffset() {
+  const header = document.querySelector('.header')
+  if (!header) return 12
+
+  let height = header.getBoundingClientRect().height
+
+  if (header.classList.contains('header--compact')) {
+    const top = header.querySelector('.header__top')
+    const inner = header.querySelector('.header__top-inner')
+    if (top && inner) {
+      height = height - top.getBoundingClientRect().height + inner.scrollHeight
+    }
+  }
+
+  return Math.round(height) + 12
+}
+
+function scrollCatalogIntoView() {
+  if (!import.meta.client) return
+
+  nextTick(() => {
+    const section = document.querySelector('.catalog')
+    if (!section) return
+
+    const top = window.scrollY + section.getBoundingClientRect().top - getHeaderScrollOffset()
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  })
+}
+
 function selectCategory(id) {
   selectedId.value = id
   query.value = ''
   activeSearch.value = ''
+  scrollCatalogIntoView()
 }
 
 function showAll() {
   selectedId.value = null
   query.value = ''
   activeSearch.value = ''
+  scrollCatalogIntoView()
 }
 
 function submitSearch() {
-  if (!selectedId.value) return
-
   activeSearch.value = query.value.trim()
 }
 

@@ -20,7 +20,7 @@
 
     <SectionsCourseDocsNeedSec />
 
-    <SectionsDirectionDocSec  />
+    <SectionsDirectionDocSec :direction-slug="direction?.slug || ''" />
 
     <SectionsCourseReviewsSec />
 

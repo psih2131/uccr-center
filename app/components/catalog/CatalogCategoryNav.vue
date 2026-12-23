@@ -23,7 +23,7 @@
       </div>
     </div>
 
-    <div v-if="others.length" class="catalog-nav">
+    <div v-if="others.length" class="catalog-nav catalog-nav--others">
       <div class="catalog-nav__head">
         <h3 class="catalog-nav__title">
           Другие направления <span>({{ others.length }})</span>

@@ -10,7 +10,7 @@
     />
     <SectionsFaqSec :items="direction.faq_sec || []" />
     <SectionsAboutSec />
-    <SectionsDirectionDocSec />
+    <SectionsDirectionDocSec :direction-slug="direction.slug" />
     <SectionsTeamSec />
     <SectionsReviewsSec :section="direction.reviews_section" />
     <SectionsVideoReviewsSec />

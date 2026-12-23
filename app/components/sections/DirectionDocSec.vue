@@ -59,8 +59,12 @@
 <script setup>
 // import licenseImage from '~/assets/images/licenses/license-dir.png'
 
-defineProps({
+const props = defineProps({
   title: {
+    type: String,
+    default: '',
+  },
+  directionSlug: {
     type: String,
     default: '',
   },
@@ -73,6 +77,8 @@ const { data: documentSection } = await useFetch(`${config.public.strapiUrl}/api
   query: {
     'populate[list_items]': true,
     'populate[doc_preciew]': true,
+    'populate[docs_image_type][populate][img_cod]': true,
+    'populate[docs_image_type][populate][directions][fields][0]': 'slug',
   },
 })
 
@@ -82,12 +88,34 @@ function mediaUrl(file) {
   return `${config.public.strapiUrl}${file.url}`
 }
 
-const previewUrl = mediaUrl(documentSection.value?.data?.doc_preciew) 
+function directionList(item) {
+  if (Array.isArray(item?.directions)) return item.directions
+  if (Array.isArray(item?.directions?.data)) return item.directions.data
+  return []
+}
+
+const previewFile = computed(() => {
+  const data = documentSection.value?.data
+  const types = data?.docs_image_type || []
+  const slug = props.directionSlug
+  const hasDirectionLinks = types.some((item) => directionList(item).length > 0)
+
+  if (hasDirectionLinks && slug) {
+    const match = types.find((item) =>
+      directionList(item).some((direction) => direction?.slug === slug),
+    )
+    if (match?.img_cod?.url) return match.img_cod
+  }
+
+  return data?.doc_preciew
+})
+
+const previewUrl = computed(() => mediaUrl(previewFile.value))
 
 const openLicense = async () => {
   const { Fancybox } = await import('@fancyapps/ui')
   Fancybox.show(
-    [{ src: previewUrl, type: 'image', caption: 'Образец документа' }],
+    [{ src: previewUrl.value, type: 'image', caption: 'Образец документа' }],
   )
 }
 </script>
