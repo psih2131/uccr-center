@@ -1,7 +1,7 @@
 <template>
   <section v-if="html" class="course-seo-text">
     <div class="container">
-      <h2 class="section-title course-seo-text__title">Подробнее о курсе</h2>
+      <h2 class="section-title course-seo-text__title">Подробнее о курсе: {{ heading }}</h2>
 
       <div
         class="course-seo-text__card"
@@ -40,11 +40,26 @@
 </template>
 
 <script setup>
+import { cityPrepositional } from '~/utils/cityPrepositional'
+
 const props = defineProps({
   content: {
     type: String,
     default: '',
   },
+  title: {
+    type: String,
+    default: '',
+  },
+})
+
+const { city } = useCity()
+const titleCity = computed(() => cityPrepositional(city.value?.title || city.value?.name))
+
+const heading = computed(() => {
+  const name = String(props.title || '').trim()
+  if (!titleCity.value) return name
+  return name ? `${name} в ${titleCity.value}` : titleCity.value
 })
 
 const html = computed(() => {

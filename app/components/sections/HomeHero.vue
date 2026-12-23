@@ -26,13 +26,21 @@
             <div class="hero__tags-row">
               <template v-for="(item, index) in tagRows[0]" :key="item.slug">
                 <span v-if="index" class="hero__dot"></span>
-                <NuxtLink :to="directionUrl(item.slug)" class="hero__tag">{{ item.menuTitle }}</NuxtLink>
+                <NuxtLink
+                  :to="directionUrl(item.slug)"
+                  class="hero__tag"
+                  :class="{ 'hero__tag--wide': item.slug === 'povyshenie-kvalifikacii' }"
+                >{{ item.menuTitle }}</NuxtLink>
               </template>
             </div>
             <div class="hero__tags-row">
               <template v-for="(item, index) in tagRows[1]" :key="item.slug">
                 <span v-if="index" class="hero__dot"></span>
-                <NuxtLink :to="directionUrl(item.slug)" class="hero__tag">{{ item.menuTitle }}</NuxtLink>
+                <NuxtLink
+                  :to="directionUrl(item.slug)"
+                  class="hero__tag"
+                  :class="{ 'hero__tag--wide': item.slug === 'povyshenie-kvalifikacii' }"
+                >{{ item.menuTitle }}</NuxtLink>
               </template>
             </div>
           </div>
@@ -124,8 +132,8 @@ const socials = computed(() =>
 )
 
 const tagRows = [
-  ['rabochie-professii', 'ohrana-truda', 'perepodgotovka'],
-  ['povyshenie-kvalifikacii', 'attestaciya'],
+  ['rabochie-professii', 'perepodgotovka', 'povyshenie-kvalifikacii'],
+  ['attestaciya'],
 ].map((row) => row.map((slug) => getDirectionBySlug(slug)).filter(Boolean))
 
 function mediaUrl(file) {

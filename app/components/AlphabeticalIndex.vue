@@ -125,7 +125,6 @@
 
 <script setup>
 import { alphabeticalLetters } from '~/data/alphabeticalIndex'
-import { courseAlphabetKey, courseAlphabetLetter } from '~/utils/slugAlphabet'
 
 defineProps({
   variant: {
@@ -135,9 +134,9 @@ defineProps({
   },
 })
 
-const config = useRuntimeConfig()
 const route = useRoute()
 const { courseUrl } = useCity()
+const indexStore = useAlphabeticalIndexStore()
 
 const isOpen = ref(false)
 const query = ref('')
@@ -149,9 +148,8 @@ const searchRef = ref(null)
 const panelStyle = ref({})
 const caretStyle = ref({})
 
-const categories = ref([])
+const categories = computed(() => indexStore.categories)
 const isLoading = ref(false)
-const isLoaded = ref(false)
 const showPreloader = ref(false)
 
 let closeTimer = null
@@ -226,100 +224,23 @@ onBeforeUnmount(() => {
   }
 })
 
-function buildGroups(courses, directionSlug) {
-  const map = new Map()
-
-  for (const course of courses) {
-    const title = String(course.title || '').trim()
-    const courseSlug = course.slug
-    if (!title || !courseSlug) continue
-
-    const letter = courseAlphabetLetter(courseSlug, title)
-    if (!map.has(letter)) map.set(letter, [])
-
-    map.get(letter).push({
-      title,
-      directionSlug,
-      courseSlug,
-      sortKey: courseAlphabetKey(courseSlug, title),
-    })
-  }
-
-  return [...map.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'ru'))
-    .map(([letter, items]) => ({
-      letter,
-      items: items
-        .sort((a, b) => a.sortKey.localeCompare(b.sortKey, 'ru') || a.title.localeCompare(b.title, 'ru'))
-        .map(({ sortKey, ...item }) => item),
-    }))
-}
-
-async function fetchAllPages(endpoint, query = {}) {
-  const pageSize = 100
-  const items = []
-  let page = 1
-  let pageCount = 1
-
-  while (page <= pageCount && page <= 50) {
-    const response = await $fetch(`${config.public.strapiUrl}${endpoint}`, {
-      query: {
-        ...query,
-        'pagination[page]': page,
-        'pagination[pageSize]': pageSize,
-      },
-    })
-
-    const batch = Array.isArray(response?.data) ? response.data : []
-    items.push(...batch)
-    pageCount = Number(response?.meta?.pagination?.pageCount) || 1
-    page += 1
-  }
-
-  return items
-}
-
 async function loadData() {
-  if (isLoaded.value || isLoading.value) return
+  if (indexStore.loaded) {
+    if (!activeCategory.value) {
+      activeCategory.value = categories.value[0]?.slug || ''
+    }
+    return
+  }
+
+  if (isLoading.value) return
 
   isLoading.value = true
   showPreloader.value = true
 
   try {
-    const [directions, courses] = await Promise.all([
-      fetchAllPages('/api/directions', {
-        'fields[0]': 'title',
-        'fields[1]': 'slug',
-        sort: 'title:asc',
-      }),
-      fetchAllPages('/api/courses', {
-        'fields[0]': 'title',
-        'fields[1]': 'slug',
-        'populate[direction][fields][0]': 'slug',
-        'populate[direction][fields][1]': 'title',
-        sort: 'title:asc',
-      }),
-    ])
-
-    const nextCategories = directions
-      .filter((item) => item?.slug && item?.title)
-      .map((direction) => {
-        const directionCourses = courses.filter(
-          (course) => course.direction?.slug === direction.slug,
-        )
-
-        return {
-          slug: direction.slug,
-          title: direction.title,
-          groups: buildGroups(directionCourses, direction.slug),
-        }
-      })
-
-    categories.value = nextCategories
-    activeCategory.value = nextCategories[0]?.slug || ''
-    isLoaded.value = true
+    await indexStore.load()
+    activeCategory.value = categories.value[0]?.slug || ''
   } catch (error) {
-    categories.value = []
     activeCategory.value = ''
   } finally {
     isLoading.value = false

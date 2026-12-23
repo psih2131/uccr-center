@@ -26,7 +26,7 @@
 
     <SectionsCourseFaqSec :items="course.faq_section || []" />
 
-    <SectionsCourseSeoTextSec :content="course.seo_text_section" />
+    <SectionsCourseSeoTextSec :content="course.seo_text_section" :title="course.title" />
 
     <SectionsCourseRecommendedSec
       :items="course.recommended_courses_item || []"

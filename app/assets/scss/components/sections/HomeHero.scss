@@ -611,7 +611,11 @@
 		font-size: 14px;
 	}
 
-	.hero__tags-row:nth-child(2) > .hero__tag:nth-child(1) {
+	.hero__tags-row:nth-child(2) .hero__tag:only-of-type {
+		width: 100%;
+	}
+
+	.hero__tag--wide {
 		order: 6;
 		width: 100%;
 	}
