@@ -11,32 +11,60 @@
     <h2 class="modal-consult__title">Хотите задать вопрос?</h2>
     <p class="modal-consult__text">Оставьте заявку, наши специалисты проконсультируют вас</p>
 
-    <div class="modal-consult__fields">
-      <input class="modal-consult__input" type="text" name="name" placeholder="Ваше имя">
-      <input class="modal-consult__input" type="tel" name="phone" placeholder="Номер телефона">
-      <ButtonsBtnPill class="btn-pill--light modal-consult__submit" type="modal" title="Отправить заявку" @click="openSuccessModal" />
-    </div>
+    <form class="modal-consult__form" @submit.prevent="submit">
+      <div class="modal-consult__fields">
+        <input
+          v-model="name"
+          class="modal-consult__input"
+          type="text"
+          name="name"
+          placeholder="Ваше имя"
+          autocomplete="name"
+        >
+        <input
+          class="modal-consult__input"
+          type="tel"
+          name="phone"
+          :placeholder="phonePlaceholder"
+          inputmode="numeric"
+          autocomplete="tel"
+          maxlength="18"
+          :value="phone"
+          @input="onPhoneInput"
+          @focus="onPhoneFocus"
+          @blur="onPhoneBlur"
+          @keydown="onPhoneKeydown"
+        >
+        <ButtonsBtnPill
+          class="btn-pill--light modal-consult__submit"
+          type="modal"
+          title="Отправить заявку"
+          :disabled="sending"
+          @click="submit"
+        />
+      </div>
 
-    <div class="modal-consult__policy">
-      <span class="modal-consult__check" aria-hidden="true"></span>
-      <p class="modal-consult__policy-text">
-        Отправляя форму, я соглашаюсь с
-        <NuxtLink to="/docs/polzovatelskoe-soglashenie">Пользовательским соглашением</NuxtLink>
-        и даю согласие на обработку персональных данных в соответствии с
-        <NuxtLink to="/docs/politika-konfidencialnosti">Политикой конфиденциальности</NuxtLink>
-      </p>
-    </div>
+      <label class="modal-consult__policy">
+        <input v-model="consent" class="form-check-input" type="checkbox">
+        <span class="modal-consult__check" :class="{ 'is-checked': consent }" aria-hidden="true"></span>
+        <p class="modal-consult__policy-text">
+          Отправляя форму, я соглашаюсь с
+          <NuxtLink to="/docs/polzovatelskoe-soglashenie" @click.stop>Пользовательским соглашением</NuxtLink>
+          и даю согласие на обработку персональных данных в соответствии с
+          <NuxtLink to="/docs/politika-konfidencialnosti" @click.stop>Политикой конфиденциальности</NuxtLink>
+        </p>
+      </label>
+
+      <p v-if="error" class="modal-consult__error">{{ error }}</p>
+    </form>
   </div>
 </template>
 
 <script setup>
 const store = useCounterStore()
+const { name, phone, consent, error, sending, phonePlaceholder, onPhoneInput, onPhoneFocus, onPhoneBlur, onPhoneKeydown, submit } = useFormRequest()
 
 function closeModal() {
   store.activeModal = ''
-}
-
-function openSuccessModal() {
-  store.activeModal = 'success'
 }
 </script>

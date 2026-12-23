@@ -16,6 +16,11 @@
 	white-space: nowrap;
 	cursor: pointer;
 
+	&:disabled {
+		opacity: 0.65;
+		cursor: default;
+	}
+
 	&__icon {
 		position: absolute;
 		right: 8px;

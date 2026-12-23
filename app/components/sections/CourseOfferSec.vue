@@ -9,8 +9,8 @@
               <rect x="11.6387" width="2.32143" height="25" rx="1.16071" fill="#D92139"/>
               <rect y="13.3633" width="2.32143" height="25" rx="1.16071" transform="rotate(-90 0 13.3633)" fill="#D92139"/>
             </svg>
-          <span class="course-offer__line course-offer__line--h1"></span>
-          <span class="course-offer__line course-offer__line--h2"></span>
+          <!-- <span class="course-offer__line course-offer__line--h1"></span>
+          <span class="course-offer__line course-offer__line--h2"></span> -->
 
           <div class="course-offer__tags">
             <span class="course-offer__tag course-offer__tag--green">Запись на курс ежедневно</span>
@@ -54,17 +54,32 @@
           
 
           <div class="course-offer__bottom">
-            <form class="course-offer__form" @submit.prevent="sendLead">
-              <input class="course-offer__input" type="tel" name="phone" placeholder="Номер телефона">
-              <ButtonsBtnPill class="btn-pill--light" type="modal" title="Отправить заявку" @click="sendLead" />
+            <form class="course-offer__form" @submit.prevent="submit">
+              <input
+                class="course-offer__input"
+                type="tel"
+                name="phone"
+                :placeholder="phonePlaceholder"
+                inputmode="numeric"
+                autocomplete="tel"
+                maxlength="18"
+                :value="phone"
+                @input="onPhoneInput"
+                @focus="onPhoneFocus"
+                @blur="onPhoneBlur"
+                @keydown="onPhoneKeydown"
+              >
+              <ButtonsBtnPill class="btn-pill--light" type="modal" title="Отправить заявку" :disabled="sending" @click="submit" />
               <label class="course-offer__policy">
-                <span class="course-offer__policy-box"></span>
+                <input v-model="consent" class="form-check-input" type="checkbox">
+                <span class="course-offer__policy-box" :class="{ 'is-checked': consent }"></span>
                 <span>
                   Отправляя форму, я соглашаюсь с
-                  <NuxtLink to="/docs/polzovatelskoe-soglashenie">Пользовательским соглашением</NuxtLink>
-                  и даю согласие на обработку персональных данных в соответствии с&nbsp;<NuxtLink to="/docs/politika-konfidencialnosti">Политикой конфиденциальности</NuxtLink>
+                  <NuxtLink to="/docs/polzovatelskoe-soglashenie" @click.stop>Пользовательским соглашением</NuxtLink>
+                  и даю согласие на обработку персональных данных в соответствии с&nbsp;<NuxtLink to="/docs/politika-konfidencialnosti" @click.stop>Политикой конфиденциальности</NuxtLink>
                 </span>
               </label>
+              <p v-if="error" class="course-offer__error">{{ error }}</p>
             </form>
 
             <div class="course-offer__socials">
@@ -85,8 +100,8 @@
             <rect x="11.6387" width="2.32143" height="25" rx="1.16071" fill="#FFFFFF"/>
             <rect y="13.3633" width="2.32143" height="25" rx="1.16071" transform="rotate(-90 0 13.3633)" fill="#FFFFFF"/>
           </svg>
-          <span class="course-offer__line course-offer__line--gallery-h1"></span>
-          <span class="course-offer__line course-offer__line--gallery-h2"></span>
+          <!-- <span class="course-offer__line course-offer__line--gallery-h1"></span>
+          <span class="course-offer__line course-offer__line--gallery-h2"></span> -->
 
           <p class="course-offer__gallery-title">Удостоверение о повышении квалификации</p>
 
@@ -156,6 +171,7 @@ const props = defineProps({
 const config = useRuntimeConfig()
 const store = useCounterStore()
 const { city } = useCity()
+const { phone, consent, error, sending, phonePlaceholder, onPhoneInput, onPhoneFocus, onPhoneBlur, onPhoneKeydown, submit } = useFormRequest({ withName: false })
 
 const titleCity = computed(() => cityPrepositional(city.value?.title || city.value?.name))
 
@@ -229,9 +245,5 @@ const openDoc = async (index) => {
 
 const openConsult = () => {
   store.openModal('consult')
-}
-
-const sendLead = () => {
-  store.openModal('success')
 }
 </script>

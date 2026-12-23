@@ -116,6 +116,23 @@
 	color: $white;
 }
 
+.form-check-input {
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 2;
+	width: 20px;
+	height: 23px;
+	margin: 0;
+	padding: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.modal-consult__form {
+	margin: 0;
+}
+
 .modal-consult__fields {
 	display: flex;
 	flex-direction: column;
@@ -147,18 +164,46 @@
 }
 
 .modal-consult__policy {
+	position: relative;
 	display: flex;
 	align-items: flex-start;
 	gap: 16px;
 	width: 300px;
 	margin-top: 34px;
+	cursor: pointer;
 }
 
 .modal-consult__check {
+	position: relative;
 	flex-shrink: 0;
 	width: 20px;
 	height: 20px;
 	border: 1px solid $white;
+	box-sizing: border-box;
+
+	&.is-checked {
+		background: $white;
+
+		&::after {
+			content: '';
+			position: absolute;
+			left: 6px;
+			top: 2px;
+			width: 5px;
+			height: 10px;
+			border: solid $darkBlue;
+			border-width: 0 2px 2px 0;
+			transform: rotate(45deg);
+		}
+	}
+}
+
+.modal-consult__error {
+	width: 300px;
+	margin: 12px 0 0;
+	font-size: 13px;
+	line-height: 1.3;
+	color: #ffd0d5;
 }
 
 .modal-consult__policy-text {
@@ -235,6 +280,10 @@
 		width: 100%;
 		margin-top: 20px;
 		gap: 12px;
+	}
+
+	.modal-consult__error {
+		width: 100%;
 	}
 
 	.modal-consult__policy-text {

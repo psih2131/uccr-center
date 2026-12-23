@@ -49,15 +49,30 @@
             </li>
           </ul>
 
-          <form class="course-hero__form" @submit.prevent="sendLead">
-            <input class="course-hero__input" type="tel" name="phone" placeholder="Номер телефона">
-            <ButtonsBtnPill class="btn-pill--light" type="modal" title="Отправить заявку" @click="sendLead" />
+          <form class="course-hero__form" @submit.prevent="submit">
+            <input
+              class="course-hero__input"
+              type="tel"
+              name="phone"
+              :placeholder="phonePlaceholder"
+              inputmode="numeric"
+              autocomplete="tel"
+              maxlength="18"
+              :value="phone"
+              @input="onPhoneInput"
+              @focus="onPhoneFocus"
+              @blur="onPhoneBlur"
+              @keydown="onPhoneKeydown"
+            >
+            <ButtonsBtnPill class="btn-pill--light" type="modal" title="Отправить заявку" :disabled="sending" @click="submit" />
             <label class="course-hero__policy">
-              <span class="course-hero__policy-box"></span>
+              <input v-model="consent" class="form-check-input" type="checkbox">
+              <span class="course-hero__policy-box" :class="{ 'is-checked': consent }"></span>
               <span>
-                Отправляя форму, я соглашаюсь с <NuxtLink to="/docs/polzovatelskoe-soglashenie">Пользовательским соглашением</NuxtLink> и даю согласие на обработку персональных данных в соответствии с&nbsp;<NuxtLink to="/docs/politika-konfidencialnosti">Политикой конфиденциальности</NuxtLink>
+                Отправляя форму, я соглашаюсь с <NuxtLink to="/docs/polzovatelskoe-soglashenie" @click.stop>Пользовательским соглашением</NuxtLink> и даю согласие на обработку персональных данных в соответствии с&nbsp;<NuxtLink to="/docs/politika-konfidencialnosti" @click.stop>Политикой конфиденциальности</NuxtLink>
               </span>
             </label>
+            <p v-if="error" class="course-hero__error">{{ error }}</p>
           </form>
         </article>
 
@@ -108,8 +123,8 @@ const props = defineProps({
 })
 
 const config = useRuntimeConfig()
-const store = useCounterStore()
 const { city } = useCity()
+const { phone, consent, error, sending, phonePlaceholder, onPhoneInput, onPhoneFocus, onPhoneBlur, onPhoneKeydown, submit } = useFormRequest({ withName: false })
 
 const titleCity = computed(() => cityPrepositional(city.value?.title || city.value?.name))
 
@@ -172,8 +187,4 @@ const priceDiff = computed(() => {
   if (!hasOldPrice.value) return 0
   return Math.abs(props.course.old_price_rub - props.course.default_price)
 })
-
-const sendLead = () => {
-  store.openModal('success')
-}
 </script>

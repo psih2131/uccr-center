@@ -15,6 +15,7 @@
     v-else
     class="btn-pill"
     type="button"
+    :disabled="disabled"
     @click="$emit('click', $event)"
   >
     {{ title }}
@@ -40,6 +41,10 @@ defineProps({
   to: {
     type: String,
     default: '',
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
   },
 })
 </script>
